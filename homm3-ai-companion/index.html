@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>HoMM3 Board Game AI Companion</title>
+    <link rel="stylesheet" href="./src/styles.css">
+  </head>
+  <body>
+    <main class="shell">
+      <section class="hero">
+        <div>
+          <p class="eyebrow">Heroes III: The Board Game</p>
+          <h1>AI Enemy Companion</h1>
+          <p class="lede">
+            Run the enemy hero, combat targeting, AI-card draw reminders, resource income,
+            build legality, and table-ready movement suggestions without replacing your
+            physical cards or scenario book.
+          </p>
+        </div>
+        <div class="hero-card">
+          <div class="crest">AI</div>
+          <strong>Solo Rule Spine</strong>
+          <span>Attack same tile, flag local economy, then march on the player town.</span>
+        </div>
+      </section>
+
+      <nav class="tabs" aria-label="Companion tools">
+        <button class="tab active" data-tab="turn">AI Turn</button>
+        <button class="tab" data-tab="combat">Combat</button>
+        <button class="tab" data-tab="town">Town and Resources</button>
+        <button class="tab" data-tab="reference">Reference</button>
+      </nav>
+
+      <section id="turn" class="panel active">
+        <div class="grid two">
+          <form id="turn-form" class="card form-card">
+            <h2>Map State</h2>
+            <label>
+              Enemy hero location
+              <input name="aiLocation" value="Center road">
+            </label>
+            <label>
+              Player hero locations on same map tile
+              <input name="playerHeroes" value="">
+            </label>
+            <label>
+              Mines or settlements on same map tile
+              <input name="localObjectives" value="Gold Mine:2, Settlement:3">
+            </label>
+            <label>
+              Route toward player town
+              <input name="route" value="Crossroads, Old road, Player town">
+            </label>
+            <label>
+              AI movement points
+              <input name="movement" type="number" min="0" max="8" value="3">
+            </label>
+            <button type="submit">Plan AI Turn</button>
+          </form>
+          <article class="card result-card">
+            <h2>Enemy Turn Script</h2>
+            <ol id="turn-output" class="timeline"></ol>
+          </article>
+        </div>
+      </section>
+
+      <section id="combat" class="panel">
+        <div class="grid combat-layout">
+          <form id="combat-form" class="card form-card">
+            <h2>Combat Snapshot</h2>
+            <label>
+              Difficulty
+              <select name="difficulty">
+                <option>Easy</option>
+                <option selected>Normal</option>
+                <option>Hard</option>
+                <option>Impossible</option>
+              </select>
+            </label>
+            <label>
+              Active side
+              <select name="activeSide">
+                <option value="ai" selected>AI / Neutral</option>
+                <option value="player">Player</option>
+              </select>
+            </label>
+            <label>
+              AI units
+              <textarea name="aiUnits" rows="7">Rogue,bronze,ground,6,2,1,2,0,4
+Evil Eye,bronze,ranged,6,2,1,3,0,0
+Griffin,silver,flying,8,3,0,4,0,3,unlimited retaliation</textarea>
+            </label>
+            <label>
+              Player units
+              <textarea name="playerUnits" rows="7">Centaur,bronze,ground,8,3,1,3,3,1
+Elf,bronze,ranged,7,3,0,3,4,0
+Dwarf,bronze,ground,3,3,2,4,4,2</textarea>
+            </label>
+            <label>
+              AI deck, top card first
+              <textarea name="aiDeck" rows="5">Overwhelm|attack|+1 attack this activation
+Dark Reflex|defense|If attacked before next activation, +1 defense
+Spell Pulse|spell|Cast the best available AI spell if any
+No Orders|none|Resolve only unit behavior</textarea>
+            </label>
+            <label>
+              AI spells
+              <textarea name="spells" rows="4">Magic Arrow|damage|1|Deal direct damage to the lowest HP enemy
+Stone Skin|buff|1|Prefer the most exposed AI unit
+Weakness|debuff|1|Reduce attack on strongest enemy</textarea>
+            </label>
+            <button type="submit">Recommend Next Activation</button>
+          </form>
+
+          <article class="card board-card">
+            <div class="card-head">
+              <h2>4 x 5 Battle Board</h2>
+              <button id="advance-combat" type="button">Resolve Step</button>
+            </div>
+            <div id="battle-board" class="battle-board" aria-label="Combat board"></div>
+            <div id="combat-output" class="battle-plan"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="town" class="panel">
+        <div class="grid two">
+          <form id="town-form" class="card form-card">
+            <h2>Income and Build Check</h2>
+            <div class="inline">
+              <label>Gold <input name="gold" type="number" value="12"></label>
+              <label>Materials <input name="materials" type="number" value="6"></label>
+              <label>Valuables <input name="valuables" type="number" value="2"></label>
+            </div>
+            <div class="inline">
+              <label>Gold income <input name="goldIncome" type="number" value="10"></label>
+              <label>Materials income <input name="materialsIncome" type="number" value="2"></label>
+              <label>Valuables income <input name="valuablesIncome" type="number" value="0"></label>
+            </div>
+            <label>
+              Building or action cost from your town board
+              <input name="cost" value="City Hall, 13, 5, 0">
+            </label>
+            <fieldset>
+              <legend>Actions already used this round</legend>
+              <label class="check"><input name="buildUsed" type="checkbox"> Build</label>
+              <label class="check"><input name="populationUsed" type="checkbox"> Population</label>
+              <label class="check"><input name="spellUsed" type="checkbox"> Spell Book</label>
+            </fieldset>
+            <button type="submit">Check Resources</button>
+          </form>
+          <article class="card result-card">
+            <h2>Town Ruling</h2>
+            <div id="town-output" class="ruling"></div>
+          </article>
+        </div>
+      </section>
+
+      <section id="reference" class="panel">
+        <div class="grid three">
+          <article class="wiki-card">
+            <img src="https://en.homm3bg.wiki/assets/images/cardbacks/unit_bronze.png" alt="" loading="lazy">
+            <h3>Units</h3>
+            <p>Use the physical card for exact special ability text. The assistant uses type, tier, initiative, attack, defense, HP, and grid position.</p>
+            <a href="https://en.homm3bg.wiki/units/" target="_blank" rel="noreferrer">Open wiki units</a>
+          </article>
+          <article class="wiki-card">
+            <img src="https://en.homm3bg.wiki/assets/images/cardbacks/spell.png" alt="" loading="lazy">
+            <h3>Spells</h3>
+            <p>Enter spell tags as damage, buff, or debuff. The AI chooses legal, high-impact timing and reminds you that only one spell is cast per combat round.</p>
+            <a href="https://en.homm3bg.wiki/spells/" target="_blank" rel="noreferrer">Open wiki spells</a>
+          </article>
+          <article class="wiki-card">
+            <img src="https://en.homm3bg.wiki/assets/images/cardbacks/ai.png" alt="" loading="lazy">
+            <h3>AI Cards</h3>
+            <p>Draw the top AI card every time an AI Hero unit activates. If your scenario has custom AI cards, type them into the deck box top-first.</p>
+            <a href="https://en.homm3bg.wiki/ai/" target="_blank" rel="noreferrer">Open wiki AI</a>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>

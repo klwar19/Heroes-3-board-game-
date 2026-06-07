@@ -1,0 +1,387 @@
+:root {
+  --ink: #24180f;
+  --muted: #745e43;
+  --paper: #f7edd8;
+  --paper-strong: #fff8e8;
+  --ember: #a83f22;
+  --gold: #d49b3a;
+  --green: #496b3a;
+  --blue: #314d72;
+  --shadow: rgba(35, 21, 8, 0.22);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  font-family: Georgia, "Times New Roman", serif;
+  background:
+    radial-gradient(circle at 20% 10%, rgba(212, 155, 58, 0.32), transparent 26rem),
+    radial-gradient(circle at 85% 0%, rgba(72, 107, 58, 0.28), transparent 22rem),
+    linear-gradient(135deg, #2a1a10 0%, #795633 38%, #f0dbad 100%);
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+.shell {
+  width: min(1200px, calc(100% - 28px));
+  margin: 0 auto;
+  padding: 28px 0 48px;
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: 1fr 260px;
+  gap: 24px;
+  align-items: stretch;
+  padding: 28px;
+  border: 1px solid rgba(255, 248, 232, 0.52);
+  border-radius: 28px;
+  background:
+    linear-gradient(125deg, rgba(255, 248, 232, 0.92), rgba(247, 237, 216, 0.74)),
+    repeating-linear-gradient(45deg, rgba(36, 24, 15, 0.04) 0 2px, transparent 2px 12px);
+  box-shadow: 0 24px 80px var(--shadow);
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--ember);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin-top: 0;
+}
+
+h1 {
+  margin-bottom: 10px;
+  font-size: clamp(2.4rem, 6vw, 5.4rem);
+  line-height: 0.9;
+}
+
+.lede {
+  max-width: 760px;
+  color: var(--muted);
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+.hero-card {
+  display: grid;
+  align-content: center;
+  gap: 12px;
+  min-height: 210px;
+  padding: 22px;
+  color: #fff8e8;
+  border-radius: 22px;
+  background:
+    linear-gradient(160deg, rgba(36, 24, 15, 0.2), rgba(36, 24, 15, 0.6)),
+    linear-gradient(135deg, var(--ember), #4a2418);
+  box-shadow: inset 0 0 0 1px rgba(255, 248, 232, 0.3);
+}
+
+.crest {
+  display: grid;
+  place-items: center;
+  width: 66px;
+  height: 66px;
+  border: 2px solid rgba(255, 248, 232, 0.7);
+  border-radius: 50%;
+  color: #2a1a10;
+  background: var(--gold);
+  font-weight: 900;
+}
+
+.tabs {
+  display: flex;
+  gap: 10px;
+  margin: 18px 0;
+  overflow-x: auto;
+}
+
+.tab,
+button[type="submit"],
+#advance-combat {
+  border: 0;
+  border-radius: 999px;
+  color: #fff8e8;
+  background: linear-gradient(135deg, #2d2118, #7c321f);
+  box-shadow: 0 10px 26px rgba(36, 24, 15, 0.22);
+  cursor: pointer;
+}
+
+.tab {
+  padding: 12px 18px;
+  white-space: nowrap;
+}
+
+.tab.active {
+  color: var(--ink);
+  background: linear-gradient(135deg, #f8d56d, #d49b3a);
+}
+
+.panel {
+  display: none;
+}
+
+.panel.active {
+  display: block;
+  animation: rise 360ms ease both;
+}
+
+.grid {
+  display: grid;
+  gap: 18px;
+}
+
+.two {
+  grid-template-columns: minmax(320px, 420px) 1fr;
+}
+
+.three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+.combat-layout {
+  grid-template-columns: minmax(330px, 430px) 1fr;
+}
+
+.card,
+.wiki-card {
+  border: 1px solid rgba(73, 45, 24, 0.16);
+  border-radius: 24px;
+  background: rgba(255, 248, 232, 0.9);
+  box-shadow: 0 18px 58px rgba(35, 21, 8, 0.18);
+}
+
+.card {
+  padding: 22px;
+}
+
+.form-card {
+  display: grid;
+  gap: 14px;
+}
+
+label {
+  display: grid;
+  gap: 6px;
+  color: var(--muted);
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid rgba(116, 94, 67, 0.28);
+  border-radius: 14px;
+  padding: 11px 12px;
+  color: var(--ink);
+  background: rgba(255, 255, 255, 0.65);
+}
+
+textarea {
+  resize: vertical;
+  min-height: 92px;
+  font-family: "Courier New", monospace;
+  font-size: 0.86rem;
+}
+
+button[type="submit"],
+#advance-combat {
+  padding: 12px 18px;
+  font-weight: 800;
+}
+
+.timeline,
+.battle-plan ol {
+  display: grid;
+  gap: 12px;
+  padding-left: 22px;
+}
+
+.timeline li {
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--paper-strong);
+}
+
+.timeline strong,
+.timeline span {
+  display: block;
+}
+
+.timeline span {
+  margin-top: 4px;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+.attack {
+  border-left: 5px solid var(--ember);
+}
+
+.flag {
+  border-left: 5px solid var(--green);
+}
+
+.move {
+  border-left: 5px solid var(--blue);
+}
+
+.wait {
+  border-left: 5px solid var(--muted);
+}
+
+.card-head,
+.inline {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.inline > label {
+  flex: 1;
+}
+
+.battle-board {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  margin: 14px 0;
+  padding: 14px;
+  border-radius: 22px;
+  background:
+    linear-gradient(90deg, rgba(168, 63, 34, 0.13) 0 50%, rgba(49, 77, 114, 0.13) 50%),
+    #d8c19a;
+}
+
+.cell {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-content: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 76px;
+  border: 1px solid rgba(36, 24, 15, 0.18);
+  border-radius: 14px;
+  background: rgba(255, 248, 232, 0.58);
+}
+
+.cell::after {
+  content: attr(data-coord);
+  position: absolute;
+  right: 6px;
+  bottom: 4px;
+  color: rgba(36, 24, 15, 0.42);
+  font-size: 0.7rem;
+}
+
+.unit {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  color: #fff8e8;
+  font-size: 0.74rem;
+  font-weight: 900;
+  text-transform: uppercase;
+}
+
+.unit.ai {
+  background: var(--ember);
+}
+
+.unit.player {
+  background: var(--blue);
+}
+
+.unit.acted {
+  opacity: 0.42;
+  filter: grayscale(0.8);
+}
+
+.battle-plan {
+  padding: 14px;
+  border-radius: 18px;
+  background: rgba(255, 248, 232, 0.74);
+}
+
+.check {
+  display: inline-flex;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  margin-right: 14px;
+}
+
+.check input {
+  width: auto;
+}
+
+.ruling {
+  line-height: 1.55;
+}
+
+.wiki-card {
+  overflow: hidden;
+  padding: 18px;
+}
+
+.wiki-card img {
+  width: 100%;
+  height: 130px;
+  object-fit: cover;
+  border-radius: 18px;
+  background:
+    radial-gradient(circle, rgba(212, 155, 58, 0.4), transparent 60%),
+    linear-gradient(135deg, #332215, #876339);
+}
+
+.wiki-card a {
+  color: var(--ember);
+  font-weight: 800;
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 860px) {
+  .hero,
+  .two,
+  .three,
+  .combat-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .inline {
+    display: grid;
+  }
+}

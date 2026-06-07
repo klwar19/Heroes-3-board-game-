@@ -1,0 +1,10 @@
+{
+  "name": "homm3-ai-companion",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node tests/rules.test.mjs",
+    "serve": "npx --yes http-server . -p 4174 -c-1"
+  }
+}
