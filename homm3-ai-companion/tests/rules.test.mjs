@@ -4,6 +4,7 @@ import {
   parseCards,
   parseCost,
   parseUnitRows,
+  planAiTurnFromSlots,
   planAiTurn,
   townRuling
 } from "../src/rules.js";
@@ -28,6 +29,29 @@ const attackTurn = planAiTurn({
 });
 assert.equal(attackTurn.length, 1);
 assert.equal(attackTurn[0].kind, "attack");
+
+const slotTurn = planAiTurnFromSlots({
+  movement: 3,
+  route: "Road, Player town",
+  slots: [
+    { index: 1, label: "Enemy hero", role: "empty", state: "ai" },
+    { index: 2, label: "Gold Mine", role: "mine", state: "available", difficulty: "Ⅱ" },
+    { index: 3, label: "Settlement", role: "settlement", state: "available", difficulty: "Ⅲ" }
+  ]
+});
+assert.equal(slotTurn.steps[0].kind, "flag");
+assert.match(slotTurn.steps[0].title, /Gold Mine/);
+assert.equal(slotTurn.slotRulings[1].action, "Already handled");
+
+const heroOnTile = planAiTurnFromSlots({
+  movement: 1,
+  slots: [
+    { index: 1, label: "Enemy hero", role: "empty", state: "ai" },
+    { index: 2, label: "Catherine", role: "empty", state: "player" },
+    { index: 3, label: "Gold Mine", role: "mine", state: "available" }
+  ]
+});
+assert.equal(heroOnTile.steps[0].kind, "attack");
 
 const aiUnits = parseUnitRows("Griffin,silver,flying,8,3,0,4,0,3", "ai");
 const playerUnits = parseUnitRows("Centaur,bronze,ground,8,3,1,3,3,1\nElf,bronze,ranged,7,3,0,3,4,0", "player");

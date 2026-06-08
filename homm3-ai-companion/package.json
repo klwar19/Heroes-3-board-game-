@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "test": "node tests/rules.test.mjs",
-    "serve": "npx --yes http-server . -p 4174 -c-1"
+    "serve": "npx --yes http-server . -p 4174 -c-1",
+    "sync:wiki": "node tools/sync-wiki-catalog.mjs"
   }
 }

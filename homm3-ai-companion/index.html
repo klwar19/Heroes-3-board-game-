@@ -33,24 +33,46 @@
       </nav>
 
       <section id="turn" class="panel active">
-        <div class="grid two">
+        <div class="grid turn-layout">
           <form id="turn-form" class="card form-card">
-            <h2>Map State</h2>
+            <h2>AI Turn Planner</h2>
+            <p class="hint">Pick the tile, then click slots to mark the current table state. The AI follows the solo priority order from the rulebook/wiki.</p>
+            <div class="flow-strip" aria-label="Solo play flow">
+              <span>Scenario setup</span>
+              <span>Player turn</span>
+              <span class="current">AI turn</span>
+              <span>Combat/reward</span>
+              <span>Campaign text</span>
+            </div>
+            <div class="tile-type-picker" id="tile-type-picker" aria-label="Tile type">
+              <button type="button" class="type-chip active" data-tile-type="I">I Starting</button>
+              <button type="button" class="type-chip" data-tile-type="II-III">II-III Far</button>
+              <button type="button" class="type-chip" data-tile-type="IV-V">IV-V Near</button>
+              <button type="button" class="type-chip" data-tile-type="VI-VII">VI-VII Center</button>
+            </div>
             <label>
-              Enemy hero location
-              <input name="aiLocation" value="Center road">
+              Tile preset from wiki catalog
+              <select id="tile-select" name="tileId"></select>
+            </label>
+            <div class="legend-row">
+              <span><b class="dot available"></b> Available</span>
+              <span><b class="dot ai"></b> AI here</span>
+              <span><b class="dot player"></b> Player hero</span>
+              <span><b class="dot flagged"></b> Already flagged</span>
+              <span><b class="dot blocked"></b> Blocked</span>
+            </div>
+            <div id="slot-grid" class="slot-grid" aria-label="Tile slots"></div>
+            <label>
+              AI hero label
+              <input name="aiLocation" value="Enemy hero">
             </label>
             <label>
-              Player hero locations on same map tile
-              <input name="playerHeroes" value="">
-            </label>
-            <label>
-              Mines or settlements on same map tile
-              <input name="localObjectives" value="Gold Mine:2, Settlement:3">
-            </label>
-            <label>
-              Route toward player town
+              Route toward player town, one step per MP
               <input name="route" value="Crossroads, Old road, Player town">
+            </label>
+            <label class="check">
+              <input name="autoWinNeutral" type="checkbox" checked>
+              AI auto-wins neutral combats during map movement
             </label>
             <label>
               AI movement points
@@ -59,8 +81,13 @@
             <button type="submit">Plan AI Turn</button>
           </form>
           <article class="card result-card">
-            <h2>Enemy Turn Script</h2>
+            <div class="card-head">
+              <h2>Enemy Turn Script</h2>
+              <a href="https://en.homm3bg.wiki/ai/" target="_blank" rel="noreferrer">AI rules</a>
+            </div>
             <ol id="turn-output" class="timeline"></ol>
+            <h3>Slot Rulings</h3>
+            <div id="slot-rulings" class="slot-rulings"></div>
           </article>
         </div>
       </section>
@@ -158,25 +185,34 @@ Weakness|debuff|1|Reduce attack on strongest enemy</textarea>
       </section>
 
       <section id="reference" class="panel">
-        <div class="grid three">
-          <article class="wiki-card">
-            <img src="https://en.homm3bg.wiki/assets/images/cardbacks/unit_bronze.png" alt="" loading="lazy">
-            <h3>Units</h3>
-            <p>Use the physical card for exact special ability text. The assistant uses type, tier, initiative, attack, defense, HP, and grid position.</p>
-            <a href="https://en.homm3bg.wiki/units/" target="_blank" rel="noreferrer">Open wiki units</a>
-          </article>
-          <article class="wiki-card">
-            <img src="https://en.homm3bg.wiki/assets/images/cardbacks/spell.png" alt="" loading="lazy">
-            <h3>Spells</h3>
-            <p>Enter spell tags as damage, buff, or debuff. The AI chooses legal, high-impact timing and reminds you that only one spell is cast per combat round.</p>
-            <a href="https://en.homm3bg.wiki/spells/" target="_blank" rel="noreferrer">Open wiki spells</a>
-          </article>
-          <article class="wiki-card">
-            <img src="https://en.homm3bg.wiki/assets/images/cardbacks/ai.png" alt="" loading="lazy">
-            <h3>AI Cards</h3>
-            <p>Draw the top AI card every time an AI Hero unit activates. If your scenario has custom AI cards, type them into the deck box top-first.</p>
-            <a href="https://en.homm3bg.wiki/ai/" target="_blank" rel="noreferrer">Open wiki AI</a>
-          </article>
+        <div class="card reference-shell">
+          <div class="card-head">
+            <div>
+              <h2>Wiki Card Catalog</h2>
+              <p class="hint" id="catalog-counts"></p>
+            </div>
+            <a href="https://en.homm3bg.wiki/" target="_blank" rel="noreferrer">Open wiki</a>
+          </div>
+          <div class="catalog-controls">
+            <label>
+              Search cards, units, heroes, spells
+              <input id="catalog-search" placeholder="try Magic Arrow, Rogues, Ballista, Diplomacy">
+            </label>
+            <label>
+              Category
+              <select id="catalog-category">
+                <option value="all">All</option>
+                <option value="units">Units / enemies</option>
+                <option value="heroes">Heroes</option>
+                <option value="spells">Spells</option>
+                <option value="abilities">Abilities</option>
+                <option value="artifacts">Artifacts</option>
+                <option value="war_machines">War machines</option>
+                <option value="ai">AI cards</option>
+              </select>
+            </label>
+          </div>
+          <div id="catalog-results" class="catalog-results"></div>
         </div>
       </section>
     </main>

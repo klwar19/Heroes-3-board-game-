@@ -71,6 +71,127 @@ export function parseCost(value) {
   };
 }
 
+export function planAiTurnFromSlots({ aiLocation = "AI Hero", movement = 3, route = "", slots = [], autoWinNeutral = true }) {
+  let mp = Number(movement) || 0;
+  const steps = [];
+  const normalizedSlots = slots.map((slot, index) => ({
+    ...slot,
+    index: slot.index || index + 1,
+    state: slot.state || slot.defaultState || "available"
+  }));
+  const aiSlot = normalizedSlots.find((slot) => slot.state === "ai") || null;
+  const path = Array.isArray(route) ? [...route] : parseList(route);
+
+  if (!aiSlot) {
+    steps.push({
+      title: "Place the AI hero first",
+      body: "Click one tile slot until it shows 'AI here'. The solo movement priority depends on where the AI currently stands.",
+      kind: "wait"
+    });
+    return { steps, slotRulings: describeSlotRulings(normalizedSlots, autoWinNeutral) };
+  }
+
+  const playerTargets = normalizedSlots
+    .filter((slot) => slot.state === "player")
+    .map((slot) => ({ ...slot, distance: slotDistance(aiSlot, slot) }))
+    .sort((a, b) => a.distance - b.distance || a.index - b.index);
+
+  if (playerTargets.length > 0 && mp > 0) {
+    const target = playerTargets[0];
+    const reaches = target.distance <= mp;
+    steps.push({
+      title: reaches ? `Spend all ${mp} MP to engage the player hero` : `Spend all ${mp} MP moving toward the player hero`,
+      body: `Priority 1: a player Hero is on this same tile at slot ${target.index} (${target.label}). ${reaches ? "Start Hero vs AI combat when the AI reaches them." : `Move ${aiLocation} as close as possible; ${target.distance - mp} distance remains by your table path.`}`,
+      kind: "attack"
+    });
+    return { steps, slotRulings: describeSlotRulings(normalizedSlots, autoWinNeutral) };
+  }
+
+  let current = aiSlot;
+  while (mp > 0) {
+    const objectives = normalizedSlots
+      .filter((slot) => isDefaultAiFlagTarget(slot))
+      .map((slot) => ({ ...slot, distance: slotDistance(current, slot) }))
+      .sort((a, b) => a.distance - b.distance || priorityForSlot(a) - priorityForSlot(b) || a.index - b.index);
+
+    if (objectives.length > 0) {
+      const target = objectives[0];
+      if (target.distance <= mp) {
+        mp -= target.distance;
+        current = { ...target, state: "ai" };
+        const guard = target.difficulty ? ` If the location is guarded (${target.difficulty}), solo-script handling says the AI wins neutral combat automatically while moving.` : "";
+        steps.push({
+          title: `Move to slot ${target.index} and Flag ${target.label}`,
+          body: `Priority 2: nearest unflagged Mine/Settlement on this tile. Spend ${target.distance} MP; remaining MP ${mp}.${autoWinNeutral ? guard : ""}`,
+          kind: "flag"
+        });
+        target.state = "flagged";
+        const original = normalizedSlots.find((slot) => slot.index === target.index);
+        if (original) original.state = "flagged";
+        continue;
+      }
+
+      steps.push({
+        title: `Move toward ${target.label}`,
+        body: `Priority 2: closest unflagged Mine/Settlement is slot ${target.index}, but it is ${target.distance} steps away and the AI has ${mp} MP. Spend all MP moving closer; do not flag yet.`,
+        kind: "move"
+      });
+      mp = 0;
+      break;
+    }
+
+    if (path.length > 0) {
+      const next = path.shift();
+      mp -= 1;
+      steps.push({
+        title: `Move toward player Town: ${next}`,
+        body: `Priority 3: no same-tile player Hero and no unflagged Mine/Settlement on this tile. Remaining MP: ${mp}.`,
+        kind: "move"
+      });
+      continue;
+    }
+
+    steps.push({
+      title: "No default AI map action remains",
+      body: "The AI has no same-tile player Hero, no unflagged Mine/Settlement, and no route-to-town step entered. Check the scenario for special AI behavior.",
+      kind: "wait"
+    });
+    break;
+  }
+
+  return { steps: steps.length ? steps : [{ title: "No MP available", body: "The AI hero cannot move this turn.", kind: "wait" }], slotRulings: describeSlotRulings(normalizedSlots, autoWinNeutral) };
+}
+
+export function describeSlotRulings(slots, autoWinNeutral = true) {
+  return slots.map((slot, index) => {
+    const normalized = { ...slot, index: slot.index || index + 1, state: slot.state || slot.defaultState || "available" };
+    let action = "Ignore unless scenario says otherwise";
+    let reason = "The default solo AI only chases player Heroes, flags Mines/Settlements, then moves toward the player's Town.";
+
+    if (normalized.state === "blocked" || normalized.role === "blocked") {
+      action = "Cannot enter";
+      reason = "Blocked fields are illegal movement spaces.";
+    } else if (normalized.state === "player") {
+      action = "Priority 1 target";
+      reason = "If the player Hero is on the same tile, the AI spends all MP moving toward them and starts combat if reachable.";
+    } else if (normalized.state === "ai") {
+      action = "AI starts here";
+      reason = "Use this slot as the origin for nearest-target decisions.";
+    } else if (isDefaultAiFlagTarget(normalized)) {
+      action = "Priority 2 flag target";
+      reason = `${normalized.role === "mine" ? "Mines" : "Settlements"} are flagged automatically by the solo AI. ${normalized.difficulty && autoWinNeutral ? "AI neutral combat is auto-won during map movement." : ""}`.trim();
+    } else if (normalized.state === "flagged") {
+      action = "Already handled";
+      reason = "Already flagged/visited slots are ignored for default AI targeting.";
+    } else if (normalized.role === "town") {
+      action = "Route destination only";
+      reason = "The default AI moves toward the player's Town when no local attack/flag target exists; town siege details are scenario-dependent.";
+    }
+
+    return { slot: normalized, action, reason };
+  });
+}
+
 export function planAiTurn({ aiLocation, playerHeroes, localObjectives, route, movement }) {
   const heroes = parseList(playerHeroes);
   const objectives = parseObjectives(localObjectives).sort((a, b) => a.distance - b.distance || a.index - b.index);
@@ -125,6 +246,21 @@ export function planAiTurn({ aiLocation, playerHeroes, localObjectives, route, m
   }
 
   return steps.length ? steps : [{ title: "No MP available", body: "The AI hero cannot move this turn.", kind: "wait" }];
+}
+
+function isDefaultAiFlagTarget(slot) {
+  return ["mine", "settlement"].includes(slot.role) && !["flagged", "blocked", "player", "ai"].includes(slot.state);
+}
+
+function slotDistance(a, b) {
+  if (!a || !b || a.index === b.index) return 0;
+  return Math.max(1, Math.abs(Number(a.index) - Number(b.index)));
+}
+
+function priorityForSlot(slot) {
+  if (slot.role === "mine") return 0;
+  if (slot.role === "settlement") return 1;
+  return 2;
 }
 
 export function nextCombatActivation({ aiUnits, playerUnits, aiDeck, spells, activeSide = "ai" }) {

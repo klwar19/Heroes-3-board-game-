@@ -4,10 +4,11 @@ A standalone static companion app for running a *Heroes of Might and Magic III: 
 
 ## What It Does
 
-- Plans AI hero map movement using the solo-rule priority order.
+- Plans AI hero map movement using the solo-rule priority order with clickable tile slots.
+- Includes wiki-derived presets for Starting, Far, Near, and Center tiles.
 - Recommends combat activations, movement, target choice, AI card draw, and spell timing.
 - Tracks resource income and checks printed town/build costs.
-- Links out to the community wiki for card/unit reference art and exact card lookup.
+- Ships a searchable community-wiki catalog for units, heroes, spells, abilities, artifacts, AI cards, and war machines.
 
 This is a rules assistant, not a replacement for the physical cards, mission book, or official rulebook.
 
@@ -30,6 +31,14 @@ Run the rules tests:
 ```bash
 npm test
 ```
+
+Refresh the local wiki catalog:
+
+```bash
+npm run sync:wiki
+```
+
+The catalog is generated from `Mirzipan/Homm3_BG_Database`, which powers the community wiki. Use the physical cards and current scenario book as final authority.
 
 ## GitHub Pages
 
